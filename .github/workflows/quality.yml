@@ -46,6 +46,9 @@ jobs:
             if curl --fail --silent http://127.0.0.1:4179/api/health > /tmp/mulma-health.json; then
               cat /tmp/mulma-health.json
               grep -q '"status":"ok"' /tmp/mulma-health.json
+
+              API_STATUS=$(curl --silent --output /tmp/demo-api.json --write-out "%{http_code}" http://127.0.0.1:4179/api/snapshot)
+              test "$API_STATUS" = "404"
               exit 0
             fi
             sleep 1
