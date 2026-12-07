@@ -123,13 +123,14 @@ export class SupabaseRepository implements IDataRepository {
   }
 
   async getSnapshot(): Promise<DatabaseSnapshot> {
-    const [settlements, objects, workTypes, tasks, employees, auditLogs] = await Promise.all([
+    const [settlements, objects, workTypes, tasks, employees, auditLogs, profiles] = await Promise.all([
       this.client.from('settlements').select('*').order('name'),
       this.client.from('amenity_objects').select('*').order('created_at', { ascending: false }),
       this.client.from('work_types').select('*').order('name'),
       this.client.from('work_tasks').select('*').order('created_at', { ascending: false }),
       this.client.from('employees').select('*').order('full_name'),
       this.client.from('audit_logs').select('*').order('timestamp', { ascending: false }).limit(500),
+      this.client.from('profiles').select('*').order('full_name'),
     ]);
 
     const rows = [
@@ -139,6 +140,7 @@ export class SupabaseRepository implements IDataRepository {
       requireData(tasks.data, tasks.error),
       requireData(employees.data, employees.error),
       requireData(auditLogs.data, auditLogs.error),
+      requireData(profiles.data, profiles.error),
     ];
 
     return {
@@ -149,7 +151,16 @@ export class SupabaseRepository implements IDataRepository {
       tasks: (rows[3] as TaskRow[]).map(mapTask),
       employees: (rows[4] as EmployeeRow[]).map(mapEmployee),
       auditLogs: (rows[5] as AuditRow[]).map(mapAuditLog),
-      users: createSeedSnapshot().users,
+      users: (rows[6] as Tables<'profiles'>[]).map((profile) => ({
+        id: profile.id,
+        fullName: profile.full_name,
+        login: profile.email,
+        role: profile.role as UserRole,
+        position: profile.position,
+        email: profile.email,
+        isActive: profile.is_active,
+        lastDemoLoginAt: profile.created_at,
+      })),
     };
   }
 
