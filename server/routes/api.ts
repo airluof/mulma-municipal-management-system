@@ -41,7 +41,12 @@ export function createApiRouter(): Router {
     res.json({
       status: 'ok',
       service: 'mulma-blagoustroistvo-is',
-      mode: 'demo-in-memory',
+      mode:
+        process.env.NODE_ENV === 'production'
+          ? 'production-health-only'
+          : 'demo-in-memory',
+      demoApiEnabled:
+        process.env.NODE_ENV !== 'production' && process.env.ENABLE_DEMO_API === 'true',
       databaseReadyFor: 'supabase-postgresql',
       timestamp: new Date().toISOString(),
     });
