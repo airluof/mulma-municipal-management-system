@@ -1,7 +1,6 @@
 import React from 'react';
 import { AppShell } from './components/layout/AppShell';
 import { AppDataProvider, useAppData } from './context/AppDataContext';
-import { dataService } from './services/dataService';
 import { AuditLogPage } from './pages/AuditLogPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EmployeesPage } from './pages/EmployeesPage';
@@ -63,11 +62,4 @@ const DataApplication: React.FC = () => (
 
 export default function App() {
   return <DataApplication />;
-}
-export default function App() {
-  return (
-    <AuthProvider>
-      <AuthenticatedApplication />
-    </AuthProvider>
-  );
 }
