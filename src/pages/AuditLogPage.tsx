@@ -27,6 +27,7 @@ const ENTITY_TYPES: AuditEntityType[] = [
   'settlement',
   'work_type',
   'employee',
+  'inspection',
   'user',
   'system',
 ];
