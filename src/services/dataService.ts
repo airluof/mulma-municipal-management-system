@@ -5,7 +5,7 @@ import { IDataRepository } from './repository';
 
 const configuredSource =
   typeof import.meta !== 'undefined' && import.meta.env
-    ? import.meta.env.VITE_DATA_SOURCE || 'local'
+    ? import.meta.env.VITE_DATA_SOURCE || 'supabase'
     : 'local';
 
 export function createDataService(): IDataRepository {
