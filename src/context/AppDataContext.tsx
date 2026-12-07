@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { dataService } from '../services/dataService';
+import { profileToDemoUser, useAuth } from './AuthContext';
 import { ActorContext } from '../services/repository';
 import {
   AmenityObject,
@@ -43,7 +44,7 @@ interface AppDataContextValue {
   stats: DashboardStats;
   isLoading: boolean;
   loadError: string | null;
-  storageMode: 'local' | 'api';
+  storageMode: 'local' | 'api' | 'supabase';
   storageModeLabel: string;
 
   // Навигация
@@ -121,6 +122,7 @@ const FALLBACK_USER: DemoUser = {
 const AppDataContext = createContext<AppDataContextValue | null>(null);
 
 export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const auth = useAuth();
   const [snapshot, setSnapshot] = useState<DatabaseSnapshot>(EMPTY_SNAPSHOT);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -163,11 +165,14 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, [reload]);
 
   const currentUser = useMemo<DemoUser>(() => {
+    if (dataService.mode === 'supabase' && auth.profile) {
+      return profileToDemoUser(auth.profile);
+    }
     const found = snapshot.users.find((u) => u.id === currentUserId && u.isActive);
     if (found) return found;
     const firstActive = snapshot.users.find((u) => u.isActive);
     return firstActive ?? snapshot.users[0] ?? FALLBACK_USER;
-  }, [snapshot.users, currentUserId]);
+  }, [auth.profile, snapshot.users, currentUserId]);
 
   const permissions = useMemo(
     () => getRolePermissions(currentUser.role),
@@ -223,6 +228,10 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const switchDemoUser = useCallback(
     async (userId: string) => {
+      if (dataService.mode === 'supabase') {
+        notify('info', 'В облачном режиме вход выполняется через Supabase Auth.');
+        return;
+      }
       const target = snapshot.users.find((u) => u.id === userId);
       if (!target) return;
       if (!target.isActive) {
