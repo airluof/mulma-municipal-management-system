@@ -191,7 +191,7 @@ export const UsersRolesPage: React.FC = () => {
           </h1>
           <p className="mt-1 text-sm text-[#64716B]">
             {isSupabase
-              ? 'Публичный доступ к Supabase PostgreSQL и демонстрационное переключение ролей'
+              ? 'Учебные профили для демонстрации вариантов интерфейса с разными ролями'
               : 'Демонстрационная авторизация, матрица прав доступа и управление учебным хранилищем данных'}
           </p>
         </div>
@@ -212,7 +212,7 @@ export const UsersRolesPage: React.FC = () => {
         {isSupabase ? (
           <>
             <span className="font-semibold text-[#1B2420]">Публичный учебный режим.</span>{' '}
-            Данные реестров хранятся в Supabase. Вход по почте и паролю отключён. Переключение ролей ниже демонстрирует разные варианты интерфейса, но не ограничивает действия посетителей на уровне базы данных.
+            Данные реестров хранятся в Supabase, вход по паролю отключён. Профили ниже нужны только для демонстрации интерфейса: переключение не меняет права доступа. Любой посетитель может изменять общие демонстрационные записи.
           </>
         ) : (
           <>
@@ -226,7 +226,7 @@ export const UsersRolesPage: React.FC = () => {
       <section className="bg-white border border-[#DCE1DC] rounded-md overflow-hidden">
         <div className="px-5 py-4 border-b border-[#DCE1DC] flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold text-[#1B2420]">
-            {'Демонстрационные учётные записи'} ({snapshot.users.length})
+            {'Демонстрационные профили'} ({snapshot.users.length})
           </h2>
           <span className="text-xs text-[#64716B]">
             Текущий профиль:{' '}
@@ -236,15 +236,15 @@ export const UsersRolesPage: React.FC = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-sm border-collapse min-w-[860px]">
+          <table className="w-full text-sm border-collapse min-w-[700px]">
             <thead>
               <tr className="border-b border-[#DCE1DC] bg-[#F8F9F7] text-xs font-medium text-[#48544F]">
                 <th className="text-left px-5 py-3">Пользователь</th>
-                <th className="text-left px-4 py-3">Логин</th>
+                <th className="text-left px-4 py-3">Демо-логин</th>
                 <th className="text-left px-4 py-3">Роль</th>
                 <th className="text-left px-4 py-3">Статус</th>
-                <th className="text-left px-4 py-3 whitespace-nowrap">'Последний вход / демонстрация'</th>
-                <th className="text-right px-5 py-3 w-[210px]">Действия</th>
+                <th className="text-left px-4 py-3 whitespace-nowrap">Последняя активность (демо)</th>
+                {!isSupabase && <th className="text-right px-5 py-3 w-[210px]">Действия</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-[#ECEFEC]">
@@ -273,6 +273,7 @@ export const UsersRolesPage: React.FC = () => {
                     <td className="px-4 py-3.5 text-xs font-mono tabular-nums text-[#64716B] whitespace-nowrap">
                       {formatDateTimeRu(user.lastDemoLoginAt)}
                     </td>
+{!isSupabase && (
                     <td className="px-5 py-3.5 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1.5">
 {!isSupabase && (
@@ -280,7 +281,7 @@ export const UsersRolesPage: React.FC = () => {
                             type="button"
                             disabled={isCurrent || !user.isActive}
                             onClick={() => void switchDemoUser(user.id)}
-                            aria-label={`Войти как ${user.fullName}`}
+                            aria-label={`Выбрать профиль ${user.fullName}`}
                             className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded transition-colors ${
                               isCurrent
                                 ? 'text-[#1B5E3F] bg-white border border-[#1B5E3F]/30 cursor-default'
@@ -288,7 +289,7 @@ export const UsersRolesPage: React.FC = () => {
                             }`}
                           >
                             <UserCheck className="w-3.5 h-3.5" />
-                            <span>{isCurrent ? 'Текущий' : 'Выбрать'}</span>
+                            <span>{isCurrent ? 'Текущий' : 'Выбрать профиль'}</span>
                           </button>
                         )}
                         {permissions.canManageUsers && !isSupabase && (
@@ -315,6 +316,7 @@ export const UsersRolesPage: React.FC = () => {
                         )}
                       </div>
                     </td>
+                    )}
                   </tr>
                 );
               })}
