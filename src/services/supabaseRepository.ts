@@ -333,13 +333,8 @@ export class SupabaseRepository implements IDataRepository {
     throw new Error('Создавайте учётные записи через Supabase Auth. Затем профиль появится в этом списке автоматически.');
   }
 
-  async updateUser(id: string, input: DemoUserInput, _actor: ActorContext): Promise<DemoUser> {
-    return this.updateOne('profiles', id, {
-      full_name: input.fullName.trim(),
-      position: input.position.trim(),
-      role: input.role,
-      is_active: input.isActive,
-    }, mapUser);
+  async updateUser(_id: string, _input: DemoUserInput, _actor: ActorContext): Promise<DemoUser> {
+    throw new Error('В публичном учебном режиме профили Supabase Auth недоступны для изменения.');
   }
 
   async deleteUser(_id: string, _actor: ActorContext): Promise<void> {
