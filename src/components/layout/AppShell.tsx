@@ -4,7 +4,6 @@ import {
   ClipboardList,
   History,
   LayoutDashboard,
-  LogOut,
   MapPin,
   Menu,
   Plus,
@@ -263,7 +262,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       </div>
 
       {/* Demo role switcher modal */}
-      {<Modal
+      <Modal
         open={isRoleModalOpen}
         title="Демонстрационная авторизация"
         subtitle="Выберите учебную учётную запись для проверки прав доступа."
@@ -272,8 +271,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       >
         <div className="space-y-4">
           <p className="text-xs text-[#48544F] bg-[#F5F6F4] border border-[#DCE1DC] rounded p-3 leading-relaxed">
-            Учебный режим без паролей: переключение роли показывает разграничение функций интерфейса.
-            Полноценная аутентификация и политики безопасности будут подключены позднее через Supabase Auth и PostgreSQL RLS.
+            Переключение роли меняет только вид интерфейса. В публичном учебном режиме Supabase это не ограничивает доступ к базе: любой посетитель может работать с демонстрационными записями.
           </p>
 
           <div className="divide-y divide-[#DCE1DC] border border-[#DCE1DC] rounded">
@@ -321,7 +319,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             })}
           </div>
         </div>
-      </Modal>}
+      </Modal>
 
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
