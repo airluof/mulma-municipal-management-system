@@ -1,7 +1,8 @@
 import React from 'react';
 import { AppShell } from './components/layout/AppShell';
 import { AppDataProvider, useAppData } from './context/AppDataContext';
-import { AuthProvider, AuthProfile, useAuth } from './contexts/AuthContext';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
+import type { AuthProfile } from './contexts/AuthContext';
 import { LoginPage } from './pages/LoginPage';
 import { AuditLogPage } from './pages/AuditLogPage';
 import { DashboardPage } from './pages/DashboardPage';
