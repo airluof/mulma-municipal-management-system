@@ -1,6 +1,3 @@
-// Generated from Supabase project awyjcugfshdznlvgzzwo.
-// Regenerate after database schema changes; do not edit table definitions manually.
-
 export type Json =
   | string
   | number
@@ -141,6 +138,58 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      object_inspections: {
+        Row: {
+          condition: string
+          created_at: string
+          employee_id: string | null
+          findings: string
+          id: string
+          inspection_date: string
+          object_id: string
+          recommendations: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          condition: string
+          created_at?: string
+          employee_id?: string | null
+          findings?: string
+          id?: string
+          inspection_date?: string
+          object_id: string
+          recommendations?: string
+          updated_at?: string
+        }
+        Update: {
+          condition?: string
+          created_at?: string
+          employee_id?: string | null
+          findings?: string
+          id?: string
+          inspection_date?: string
+          object_id?: string
+          recommendations?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "object_inspections_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "object_inspections_object_id_fkey"
+            columns: ["object_id"]
+            isOneToOne: false
+            referencedRelation: "amenity_objects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
