@@ -191,7 +191,7 @@ export const UsersRolesPage: React.FC = () => {
           </h1>
           <p className="mt-1 text-sm text-[#64716B]">
             {isSupabase
-              ? 'Учётные записи Supabase Auth и действующие полномочия PostgreSQL RLS'
+              ? 'Публичный доступ к Supabase PostgreSQL и демонстрационное переключение ролей'
               : 'Демонстрационная авторизация, матрица прав доступа и управление учебным хранилищем данных'}
           </p>
         </div>
@@ -211,8 +211,8 @@ export const UsersRolesPage: React.FC = () => {
       <section className="bg-white border border-[#DCE1DC] rounded-md px-5 py-4 text-sm text-[#37433E] leading-relaxed">
         {isSupabase ? (
           <>
-            <span className="font-semibold text-[#1B2420]">Реальная авторизация включена.</span>{' '}
-            Пользователи входят через Supabase Auth. Здесь администратор может менять роль и активность профиля; создание и удаление самих учётных записей выполняется через защищённое управление Supabase Auth.
+            <span className="font-semibold text-[#1B2420]">Публичный учебный режим.</span>{' '}
+            Данные реестров хранятся в Supabase. Вход по почте и паролю отключён. Переключение ролей ниже демонстрирует разные варианты интерфейса, но не ограничивает действия посетителей на уровне базы данных.
           </>
         ) : (
           <>
@@ -226,7 +226,7 @@ export const UsersRolesPage: React.FC = () => {
       <section className="bg-white border border-[#DCE1DC] rounded-md overflow-hidden">
         <div className="px-5 py-4 border-b border-[#DCE1DC] flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold text-[#1B2420]">
-            {isSupabase ? 'Учётные записи Supabase Auth' : 'Демонстрационные учётные записи'} ({snapshot.users.length})
+            {'Демонстрационные учётные записи'} ({snapshot.users.length})
           </h2>
           <span className="text-xs text-[#64716B]">
             Текущий профиль:{' '}
@@ -243,7 +243,7 @@ export const UsersRolesPage: React.FC = () => {
                 <th className="text-left px-4 py-3">Логин</th>
                 <th className="text-left px-4 py-3">Роль</th>
                 <th className="text-left px-4 py-3">Статус</th>
-                <th className="text-left px-4 py-3 whitespace-nowrap">{isSupabase ? 'Профиль обновлён' : 'Последний вход'}</th>
+                <th className="text-left px-4 py-3 whitespace-nowrap">'Последний вход / демонстрация'</th>
                 <th className="text-right px-5 py-3 w-[210px]">Действия</th>
               </tr>
             </thead>
@@ -291,7 +291,7 @@ export const UsersRolesPage: React.FC = () => {
                             <span>{isCurrent ? 'Текущий' : 'Выбрать'}</span>
                           </button>
                         )}
-                        {permissions.canManageUsers && (
+                        {permissions.canManageUsers && !isSupabase && (
                           <>
                             <button
                               type="button"
