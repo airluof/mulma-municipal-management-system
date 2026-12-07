@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { AuthProfile } from '../contexts/AuthContext';
+import type { AuthProfile } from '../contexts/AuthContext';
 import { dataService } from '../services/dataService';
 import { ActorContext } from '../services/repository';
 import {
