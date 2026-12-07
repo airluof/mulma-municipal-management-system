@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   Building2,
+  ClipboardCheck,
   ClipboardList,
   History,
   LayoutDashboard,
@@ -30,6 +31,7 @@ const NAV_ITEMS: NavItemDef[] = [
   { id: 'dashboard', label: 'Главная панель', icon: LayoutDashboard, group: 'main' },
   { id: 'tasks', label: 'Работы и задачи', icon: ClipboardList, group: 'main' },
   { id: 'objects', label: 'Объекты благоустройства', icon: Building2, group: 'directories' },
+  { id: 'inspections', label: 'Осмотры объектов', icon: ClipboardCheck, group: 'directories' },
   { id: 'settlements', label: 'Населённые пункты', icon: MapPin, group: 'directories' },
   { id: 'work-types', label: 'Виды работ', icon: Wrench, group: 'directories' },
   { id: 'employees', label: 'Сотрудники', icon: Users, group: 'directories' },
@@ -41,6 +43,7 @@ export const SECTION_TITLES: Record<NavigationSection, string> = {
   dashboard: 'Главная панель',
   tasks: 'Работы и задачи',
   objects: 'Объекты благоустройства',
+  inspections: 'Осмотры объектов',
   settlements: 'Населённые пункты',
   'work-types': 'Виды работ',
   employees: 'Сотрудники',
