@@ -4,6 +4,7 @@ import {
   ClipboardList,
   History,
   LayoutDashboard,
+  LogOut,
   MapPin,
   Menu,
   Plus,
@@ -14,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAppData } from '../../context/AppDataContext';
+import { useAuth } from '../../context/AuthContext';
 import { NavigationSection } from '../../types/entities';
 import { USER_ROLE_LABELS } from '../../utils/formatters';
 import { Modal } from '../ui/Modal';
@@ -65,7 +67,9 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     setRoleModalOpen,
     toasts,
     dismissToast,
+    storageMode,
   } = useAppData();
+  const { signOut } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const openTasksCount = stats.newTasks + stats.activeProcessTasks;
@@ -227,23 +231,38 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => setRoleModalOpen(true)}
-              aria-label={`Сменить демонстрационную роль: ${currentUser.fullName} (${USER_ROLE_LABELS[currentUser.role]})`}
-              className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 text-sm text-[#37433E] hover:bg-[#F0F2EF] border border-[#DCE1DC] rounded transition-colors whitespace-nowrap shrink-0"
-            >
-              <UserCheck className="w-4 h-4 text-[#1B5E3F] shrink-0" />
-              <span className="hidden md:inline max-w-[160px] truncate font-medium text-[#1B2420]">
-                {currentUser.fullName.split(' ').slice(0, 2).join(' ')}
-              </span>
-              <span className="hidden md:inline text-[#C4CCC5]" aria-hidden="true">
-                ·
-              </span>
-              <span className="text-xs text-[#48544F]">
-                {USER_ROLE_LABELS[currentUser.role]}
-              </span>
-            </button>
+            {storageMode === 'supabase' ? (
+              <div className="flex items-center gap-2 border border-[#DCE1DC] rounded px-2.5 py-1.5">
+                <UserCheck className="w-4 h-4 text-[#1B5E3F] shrink-0" />
+                <span className="hidden sm:inline max-w-[170px] truncate text-sm font-medium text-[#1B2420]">
+                  {currentUser.fullName}
+                </span>
+                <span className="text-xs text-[#48544F]">{USER_ROLE_LABELS[currentUser.role]}</span>
+                <button
+                  type="button"
+                  onClick={() => void signOut()}
+                  aria-label="Выйти из системы"
+                  title="Выйти из системы"
+                  className="ml-1 p-1 text-[#64716B] hover:text-[#991B1B] rounded"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setRoleModalOpen(true)}
+                aria-label={`Сменить демонстрационную роль: ${currentUser.fullName} (${USER_ROLE_LABELS[currentUser.role]})`}
+                className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 text-sm text-[#37433E] hover:bg-[#F0F2EF] border border-[#DCE1DC] rounded transition-colors whitespace-nowrap shrink-0"
+              >
+                <UserCheck className="w-4 h-4 text-[#1B5E3F] shrink-0" />
+                <span className="hidden md:inline max-w-[160px] truncate font-medium text-[#1B2420]">
+                  {currentUser.fullName.split(' ').slice(0, 2).join(' ')}
+                </span>
+                <span className="hidden md:inline text-[#C4CCC5]" aria-hidden="true">·</span>
+                <span className="text-xs text-[#48544F]">{USER_ROLE_LABELS[currentUser.role]}</span>
+              </button>
+            )}
 
             {activeSection === 'dashboard' && permissions.canCreateOperational && (
               <button
@@ -266,7 +285,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       </div>
 
       {/* Demo role switcher modal */}
-      <Modal
+      {storageMode !== 'supabase' && <Modal
         open={isRoleModalOpen}
         title="Демонстрационная авторизация"
         subtitle="Выберите учебную учётную запись для проверки прав доступа."
@@ -324,7 +343,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             })}
           </div>
         </div>
-      </Modal>
+      </Modal>}
 
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
