@@ -4,6 +4,7 @@ import { AppDataProvider, useAppData } from './context/AppDataContext';
 import { AuditLogPage } from './pages/AuditLogPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EmployeesPage } from './pages/EmployeesPage';
+import { InspectionsPage } from './pages/InspectionsPage';
 import { ObjectsPage } from './pages/ObjectsPage';
 import { SettlementsPage } from './pages/SettlementsPage';
 import { TasksPage } from './pages/TasksPage';
@@ -46,6 +47,7 @@ const ActiveView: React.FC = () => {
     case 'work-types': return <WorkTypesPage />;
     case 'tasks': return <TasksPage />;
     case 'employees': return <EmployeesPage />;
+    case 'inspections': return <InspectionsPage />;
     case 'audit-log': return <AuditLogPage />;
     case 'users': return <UsersRolesPage />;
     default: return <DashboardPage />;
