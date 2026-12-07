@@ -212,7 +212,7 @@ export const UsersRolesPage: React.FC = () => {
         {isSupabase ? (
           <>
             <span className="font-semibold text-[#1B2420]">Supabase Auth включён.</span>{' '}
-            Учётные записи создаются администратором в Supabase Dashboard → Authentication → Users. После создания профиль автоматически появляется в таблице profiles и получает роль viewer с отключённым доступом. Администратор назначает роль и активирует профиль в SQL Editor.
+            Учётные записи создаются администратором в Supabase Dashboard → Authentication → Users. После создания профиль автоматически появляется в таблице profiles и получает роль viewer с отключённым доступом. Администратор может назначить роль и активировать профиль кнопкой редактирования.
           </>
         ) : (
           <>
@@ -236,7 +236,7 @@ export const UsersRolesPage: React.FC = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className={`w-full text-sm border-collapse ${isSupabase ? 'min-w-[700px]' : 'min-w-[860px]'}`}>
+          <table className={`w-full text-sm border-collapse ${isSupabase ? (permissions.canManageUsers ? 'min-w-[850px]' : 'min-w-[700px]') : 'min-w-[860px]'}`}>
             <thead>
               <tr className="border-b border-[#DCE1DC] bg-[#F8F9F7] text-xs font-medium text-[#48544F]">
                 <th className="text-left px-5 py-3">Пользователь</th>
@@ -244,7 +244,7 @@ export const UsersRolesPage: React.FC = () => {
                 <th className="text-left px-4 py-3">Роль</th>
                 <th className="text-left px-4 py-3">Статус</th>
                 <th className="text-left px-4 py-3 whitespace-nowrap">{isSupabase ? 'Дата создания' : 'Последняя активность (демо)'}</th>
-                {!isSupabase && <th className="text-right px-5 py-3 w-[210px]">Действия</th>}
+                {(permissions.canManageUsers || !isSupabase) && <th className="text-right px-5 py-3 w-[150px]">Действия</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-[#ECEFEC]">
@@ -273,42 +273,44 @@ export const UsersRolesPage: React.FC = () => {
                     <td className="px-4 py-3.5 text-xs font-mono tabular-nums text-[#64716B] whitespace-nowrap">
                       {formatDateTimeRu(user.lastDemoLoginAt)}
                     </td>
-                    {!isSupabase && (
+                    {(permissions.canManageUsers || !isSupabase) && (
                       <td className="px-5 py-3.5 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            disabled={isCurrent || !user.isActive}
-                            onClick={() => void switchDemoUser(user.id)}
-                            aria-label={`Выбрать профиль ${user.fullName}`}
-                            className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded transition-colors ${
-                              isCurrent
-                                ? 'text-[#1B5E3F] bg-white border border-[#1B5E3F]/30 cursor-default'
-                                : 'text-[#1B2420] bg-white border border-[#C4CCC5] hover:bg-[#F0F2EF] disabled:opacity-45'
-                            }`}
-                          >
-                            <UserCheck className="w-3.5 h-3.5" />
-                            <span>{isCurrent ? 'Текущий' : 'Выбрать профиль'}</span>
-                          </button>
+                          {!isSupabase && (
+                            <button
+                              type="button"
+                              disabled={isCurrent || !user.isActive}
+                              onClick={() => void switchDemoUser(user.id)}
+                              aria-label={`Выбрать профиль ${user.fullName}`}
+                              className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded transition-colors ${
+                                isCurrent
+                                  ? 'text-[#1B5E3F] bg-white border border-[#1B5E3F]/30 cursor-default'
+                                  : 'text-[#1B2420] bg-white border border-[#C4CCC5] hover:bg-[#F0F2EF] disabled:opacity-45'
+                              }`}
+                            >
+                              <UserCheck className="w-3.5 h-3.5" />
+                              <span>{isCurrent ? 'Текущий' : 'Выбрать профиль'}</span>
+                            </button>
+                          )}
                           {permissions.canManageUsers && (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => openEdit(user)}
-                                aria-label={`Редактировать пользователя «${user.fullName}»`}
-                                className="p-1.5 text-[#48544F] hover:text-[#1B5E3F] hover:bg-[#EDF1EE] rounded transition-colors"
-                              >
-                                <Pencil className="w-4 h-4" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setDeleteTarget(user)}
-                                aria-label={`Удалить пользователя «${user.fullName}»`}
-                                className="p-1.5 text-[#48544F] hover:text-[#991B1B] hover:bg-[#FEF2F2] rounded transition-colors"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            </>
+                            <button
+                              type="button"
+                              onClick={() => openEdit(user)}
+                              aria-label={`Изменить профиль «${user.fullName}»`}
+                              className="p-1.5 text-[#48544F] hover:text-[#1B5E3F] hover:bg-[#EDF1EE] rounded transition-colors"
+                            >
+                              <Pencil className="w-4 h-4" />
+                            </button>
+                          )}
+                          {!isSupabase && permissions.canManageUsers && (
+                            <button
+                              type="button"
+                              onClick={() => setDeleteTarget(user)}
+                              aria-label={`Удалить пользователя «${user.fullName}»`}
+                              className="p-1.5 text-[#48544F] hover:text-[#991B1B] hover:bg-[#FEF2F2] rounded transition-colors"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
                           )}
                         </div>
                       </td>
