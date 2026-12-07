@@ -230,7 +230,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             <button
               type="button"
               onClick={() => setRoleModalOpen(true)}
-              aria-label={`Сменить демонстрационную роль: ${currentUser.fullName} (${USER_ROLE_LABELS[currentUser.role]})`}
+              aria-label={`Выбрать демонстрационный профиль: ${currentUser.fullName} (${USER_ROLE_LABELS[currentUser.role]})`}
               className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 text-sm text-[#37433E] hover:bg-[#F0F2EF] border border-[#DCE1DC] rounded transition-colors whitespace-nowrap shrink-0"
             >
               <UserCheck className="w-4 h-4 text-[#1B5E3F] shrink-0" />
@@ -264,8 +264,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
       {/* Demo role switcher modal */}
       <Modal
         open={isRoleModalOpen}
-        title="Демонстрационная авторизация"
-        subtitle="Выберите учебную учётную запись для проверки прав доступа."
+        title="Демонстрационный профиль"
+        subtitle="Выберите профиль, чтобы посмотреть интерфейс с соответствующей ролью. Это не вход в учётную запись."
         onClose={() => setRoleModalOpen(false)}
         size="md"
       >
@@ -312,7 +312,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                         : 'text-white bg-[#1B5E3F] hover:bg-[#144930] disabled:bg-[#C4CCC5] disabled:cursor-not-allowed'
                     }`}
                   >
-                    {isCurrent ? 'Активен' : 'Войти'}
+                    {isCurrent ? 'Выбран' : 'Выбрать профиль'}
                   </button>
                 </div>
               );
