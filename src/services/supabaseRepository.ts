@@ -1,6 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
-import { createSeedSnapshot } from '../data/seedData';
 import type { Database, Tables } from '../types/database.types';
 import {
   AmenityObject,
