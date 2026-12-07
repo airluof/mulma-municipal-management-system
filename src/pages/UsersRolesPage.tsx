@@ -558,9 +558,9 @@ export const UsersRolesPage: React.FC = () => {
         busy={dataBusy}
         onConfirm={() => void handleResetDemo()}
         onCancel={() => setConfirmResetOpen(false)}
-      />
+      />}
 
-      <ConfirmDialog
+      {!isSupabase && <ConfirmDialog
         open={confirmClearOpen}
         title="Очистить все демонстрационные данные?"
         description="Будут удалены все записи в разделах «Населённые пункты», «Объекты благоустройства», «Виды работ», «Работы и задачи» и «Сотрудники». Демо-учётные записи пользователей сохранятся."
