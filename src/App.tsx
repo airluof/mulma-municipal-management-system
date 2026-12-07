@@ -1,6 +1,8 @@
 import React from 'react';
 import { AppShell } from './components/layout/AppShell';
 import { AppDataProvider, useAppData } from './context/AppDataContext';
+import { AuthProvider, AuthProfile, useAuth } from './contexts/AuthContext';
+import { LoginPage } from './pages/LoginPage';
 import { AuditLogPage } from './pages/AuditLogPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EmployeesPage } from './pages/EmployeesPage';
@@ -54,14 +56,60 @@ const ActiveView: React.FC = () => {
   }
 };
 
-const DataApplication: React.FC = () => (
-  <AppDataProvider>
+const DataApplication: React.FC<{ profile: AuthProfile }> = ({ profile }) => (
+  <AppDataProvider authProfile={profile}>
     <AppShell>
       <ActiveView />
     </AppShell>
   </AppDataProvider>
 );
 
+const AuthenticationGate: React.FC = () => {
+  const { user, profile, isLoading, profileError, signOut } = useAuth();
+
+  if (isLoading) {
+    return (
+      <main className="min-h-screen bg-[#F5F6F4] flex items-center justify-center px-4">
+        <div className="text-sm text-[#64716B]" role="status">Проверка учётной записи…</div>
+      </main>
+    );
+  }
+
+  if (!user) return <LoginPage />;
+
+  if (!profile || !profile.is_active || profileError) {
+    return (
+      <main className="min-h-screen bg-[#F5F6F4] flex items-center justify-center px-4 py-10">
+        <section className="w-full max-w-md bg-white border border-[#DCE1DC] rounded-lg p-6 sm:p-8">
+          <div className="w-10 h-10 rounded-md bg-[#F5F6F4] text-[#64716B] flex items-center justify-center mb-5">
+            <span className="text-lg">!</span>
+          </div>
+          <h1 className="text-xl font-semibold text-[#1B2420]">Доступ пока не предоставлен</h1>
+          <p className="mt-2 text-sm text-[#64716B] leading-relaxed">
+            {profileError
+              ? profileError
+              : 'Учётная запись создана, но профиль ещё не активирован. Попросите администратора назначить роль и включить доступ.'}
+          </p>
+          <p className="mt-3 text-xs text-[#88958E] break-all">{user.email}</p>
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className="mt-6 w-full h-10 rounded-md bg-[#1B5E3F] hover:bg-[#144930] text-white text-sm font-medium transition-colors"
+          >
+            Выйти из учётной записи
+          </button>
+        </section>
+      </main>
+    );
+  }
+
+  return <DataApplication profile={profile} />;
+};
+
 export default function App() {
-  return <DataApplication />;
+  return (
+    <AuthProvider>
+      <AuthenticationGate />
+    </AuthProvider>
+  );
 }
