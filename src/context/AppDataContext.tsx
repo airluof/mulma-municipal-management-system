@@ -1,6 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { dataService } from '../services/dataService';
-import { profileToDemoUser, useAuth } from './AuthContext';
 import { ActorContext } from '../services/repository';
 import {
   AmenityObject,
@@ -122,7 +121,6 @@ const FALLBACK_USER: DemoUser = {
 const AppDataContext = createContext<AppDataContextValue | null>(null);
 
 export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const auth = useAuth();
   const [snapshot, setSnapshot] = useState<DatabaseSnapshot>(EMPTY_SNAPSHOT);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -165,14 +163,11 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, [reload]);
 
   const currentUser = useMemo<DemoUser>(() => {
-    if (dataService.mode === 'supabase' && auth.profile) {
-      return profileToDemoUser(auth.profile);
-    }
     const found = snapshot.users.find((u) => u.id === currentUserId && u.isActive);
     if (found) return found;
     const firstActive = snapshot.users.find((u) => u.isActive);
     return firstActive ?? snapshot.users[0] ?? FALLBACK_USER;
-  }, [auth.profile, snapshot.users, currentUserId]);
+  }, [snapshot.users, currentUserId]);
 
   const permissions = useMemo(
     () => getRolePermissions(currentUser.role),
@@ -228,10 +223,6 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const switchDemoUser = useCallback(
     async (userId: string) => {
-      if (dataService.mode === 'supabase') {
-        notify('info', 'В облачном режиме вход выполняется через Supabase Auth.');
-        return;
-      }
       const target = snapshot.users.find((u) => u.id === userId);
       if (!target) return;
       if (!target.isActive) {
@@ -395,16 +386,10 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const updateUser = useCallback(
     (id: string, input: DemoUserInput) =>
       runMutation(
-        async () => {
-          const updated = await dataService.updateUser(id, input, actor);
-          if (dataService.mode === 'supabase' && auth.profile?.id === id) {
-            await auth.refreshProfile();
-          }
-          return updated;
-        },
+        () => dataService.updateUser(id, input, actor),
         `Профиль «${input.fullName.trim()}» обновлён.`
       ),
-    [actor, auth.profile?.id, auth.refreshProfile, runMutation]
+    [actor, runMutation]
   );
 
   const deleteUser = useCallback(
