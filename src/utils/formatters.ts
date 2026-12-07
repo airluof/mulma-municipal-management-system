@@ -109,6 +109,7 @@ export const AUDIT_ENTITY_LABELS: Record<AuditEntityType, string> = {
   work_type: 'Вид работы',
   task: 'Работа / задача',
   employee: 'Сотрудник',
+  inspection: 'Осмотр объекта',
   user: 'Пользователь',
   system: 'Хранилище данных',
 };
