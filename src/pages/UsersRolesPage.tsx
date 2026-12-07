@@ -191,7 +191,7 @@ export const UsersRolesPage: React.FC = () => {
           </h1>
           <p className="mt-1 text-sm text-[#64716B]">
             {isSupabase
-              ? 'Учебные профили для демонстрации вариантов интерфейса с разными ролями'
+              ? 'Учётные записи Supabase Auth и назначенные им роли доступа'
               : 'Демонстрационная авторизация, матрица прав доступа и управление учебным хранилищем данных'}
           </p>
         </div>
@@ -211,8 +211,8 @@ export const UsersRolesPage: React.FC = () => {
       <section className="bg-white border border-[#DCE1DC] rounded-md px-5 py-4 text-sm text-[#37433E] leading-relaxed">
         {isSupabase ? (
           <>
-            <span className="font-semibold text-[#1B2420]">Публичный учебный режим.</span>{' '}
-            Данные реестров хранятся в Supabase, вход в систему отключён. Профили ниже нужны только для демонстрации интерфейса: переключение не меняет права доступа. Любой посетитель может изменять общие демонстрационные записи.
+            <span className="font-semibold text-[#1B2420]">Supabase Auth включён.</span>{' '}
+            Учётные записи создаются администратором в Supabase Dashboard → Authentication → Users. После создания профиль автоматически появляется в таблице profiles и получает роль viewer с отключённым доступом. Администратор назначает роль и активирует профиль в SQL Editor.
           </>
         ) : (
           <>
@@ -226,7 +226,7 @@ export const UsersRolesPage: React.FC = () => {
       <section className="bg-white border border-[#DCE1DC] rounded-md overflow-hidden">
         <div className="px-5 py-4 border-b border-[#DCE1DC] flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold text-[#1B2420]">
-            Демонстрационные профили ({snapshot.users.length})
+            {isSupabase ? `Учётные записи Supabase (${snapshot.users.length})` : `Демонстрационные профили (${snapshot.users.length})`}
           </h2>
           <span className="text-xs text-[#64716B]">
             Текущий профиль:{' '}
@@ -240,10 +240,10 @@ export const UsersRolesPage: React.FC = () => {
             <thead>
               <tr className="border-b border-[#DCE1DC] bg-[#F8F9F7] text-xs font-medium text-[#48544F]">
                 <th className="text-left px-5 py-3">Пользователь</th>
-                <th className="text-left px-4 py-3">Демо-логин</th>
+                <th className="text-left px-4 py-3">{isSupabase ? 'E-mail для входа' : 'Демо-логин'}</th>
                 <th className="text-left px-4 py-3">Роль</th>
                 <th className="text-left px-4 py-3">Статус</th>
-                <th className="text-left px-4 py-3 whitespace-nowrap">Последняя активность (демо)</th>
+                <th className="text-left px-4 py-3 whitespace-nowrap">{isSupabase ? 'Дата создания' : 'Последняя активность (демо)'}</th>
                 {!isSupabase && <th className="text-right px-5 py-3 w-[210px]">Действия</th>}
               </tr>
             </thead>
