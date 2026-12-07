@@ -1,0 +1,56 @@
+name: Quality checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: TypeScript, tests, build and server smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.18.0
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Check TypeScript
+        run: npm run lint
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build production frontend
+        run: npm run build
+
+      - name: Start production server and check health endpoint
+        shell: bash
+        run: |
+          NODE_ENV=production PORT=4179 npm start > /tmp/mulma-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4179/api/health > /tmp/mulma-health.json; then
+              cat /tmp/mulma-health.json
+              grep -q '"status":"ok"' /tmp/mulma-health.json
+              exit 0
+            fi
+            sleep 1
+          done
+
+          cat /tmp/mulma-server.log
+          echo "Production server did not become healthy."
+          exit 1
