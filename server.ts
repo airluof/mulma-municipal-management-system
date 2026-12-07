@@ -40,8 +40,22 @@ async function startServer(): Promise<void> {
     next();
   });
 
-  // REST API маршруты (этап 1 — демонстрационный слой, этап 2 — Supabase PostgreSQL)
-  app.use('/api', createApiRouter());
+  // The current REST API trusts demo-role headers and uses in-memory data.
+  // Keep it unavailable in production until Supabase Auth and server-side authorization are implemented.
+  const demoApiEnabled = !isProd && process.env.ENABLE_DEMO_API === 'true';
+  app.use(
+    '/api',
+    (req, res, next) => {
+      if (req.path === '/health' || demoApiEnabled) {
+        next();
+        return;
+      }
+      res.status(404).json({
+        error: 'Демонстрационный API отключён. Для production требуется подключение Supabase Auth и серверной авторизации.',
+      });
+    },
+    createApiRouter()
+  );
 
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
