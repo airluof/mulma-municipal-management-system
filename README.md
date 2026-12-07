@@ -60,37 +60,34 @@
 │       └── api.ts              # REST API маршруты (/api/*)
 └── src/                        # Frontend-приложение
     ├── main.tsx                # Инициализация React
-    ├── App.tsx                 # Корневой компонент, проверка сессии и маршрутизация разделов
+    ├── App.tsx                 # Корневой компонент и проверка сессии
+    ├── index.css               # Глобальные стили и токены палитры
     ├── lib/
     │   └── supabase.ts         # Клиент Supabase с публичным publishable key
     ├── components/
-    │   └── auth/
-    │       └── LoginPage.tsx   # Форма входа Supabase Auth
-    ├── index.css               # Глобальные стили и токены палитры
+    │   ├── auth/
+    │   │   └── LoginPage.tsx   # Форма входа Supabase Auth
+    │   ├── layout/
+    │   │   └── AppShell.tsx    # Навигация, профиль и выход из системы
+    │   └── ui/                 # Переиспользуемые UI-компоненты
+    ├── context/
+    │   ├── AuthContext.tsx     # Сессия, вход, выход и профиль пользователя
+    │   └── AppDataContext.tsx  # Централизованное состояние приложения
     ├── types/
-    │   └── entities.ts         # Интерфейсы и перечисления предметной области
+    │   ├── entities.ts         # Интерфейсы и перечисления предметной области
+    │   └── database.types.ts   # Сгенерированные типы схемы Supabase
     ├── data/
-    │   └── seedData.ts         # Начальный учебный набор данных
+    │   └── seedData.ts         # Начальный учебный набор для localStorage
     ├── utils/
-    │   ├── formatters.ts       # Метки статусов/категорий и форматирование дат
-    │   ├── analytics.ts        # Чистые функции статистики, фильтрации, сортировки, валидации и RBAC
-    │   └── analytics.test.ts   # Модульные тесты аналитики и валидации
-    ├── services/               # Изолированный слой доступа к данным
+    │   ├── formatters.ts       # Метки статусов и форматирование дат
+    │   ├── analytics.ts        # Статистика, фильтрация, валидация и права UI
+    │   └── analytics.test.ts   # Модульные тесты аналитики
+    ├── services/
     │   ├── repository.ts       # Интерфейс IDataRepository
     │   ├── supabaseRepository.ts # CRUD через Supabase PostgreSQL
     │   ├── localStorageRepository.ts # Демонстрационное локальное хранилище
-    │   ├── localStorageRepository.test.ts
-    │   ├── apiRepository.ts    # Клиент старого демонстрационного REST API
+    │   ├── apiRepository.ts    # Клиент демонстрационного REST API
     │   └── dataService.ts      # Выбор источника данных (supabase | local | api)
-    ├── types/
-    │   └── database.types.ts   # Сгенерированные типы схемы Supabase
-    ├── context/
-    │   ├── AuthContext.tsx     # Сессия, вход, выход и профиль Supabase Auth
-    │   └── AppDataContext.tsx  # Централизованное состояние и уведомления
-    ├── components/
-    │   ├── layout/
-    │   │   └── AppShell.tsx    # Боковая навигация, шапка и окно выбора демо-роли
-    │   └── ui/                 # Переиспользуемые Modal, Drawer, ConfirmDialog, FormField, EmptyState, ToastContainer
     └── pages/                  # 8 разделов информационной системы
         ├── DashboardPage.tsx
         ├── SettlementsPage.tsx
