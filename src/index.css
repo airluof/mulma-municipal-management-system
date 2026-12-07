@@ -30,6 +30,8 @@
     font-size: 16px;
     color: var(--color-ink);
     background-color: var(--color-canvas);
+    /* Keep the vertical scrollbar gutter reserved when dialogs lock page scrolling. */
+    scrollbar-gutter: stable;
   }
 
   body {
