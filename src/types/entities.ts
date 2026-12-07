@@ -120,6 +120,7 @@ export type AuditEntityType =
   | 'work_type'
   | 'task'
   | 'employee'
+  | 'inspection'
   | 'user'
   | 'system';
 
@@ -213,6 +214,7 @@ export type NavigationSection =
   | 'work-types'
   | 'tasks'
   | 'employees'
+  | 'inspections'
   | 'audit-log'
   | 'users';
 
