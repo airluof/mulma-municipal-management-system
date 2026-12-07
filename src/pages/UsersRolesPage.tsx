@@ -212,7 +212,7 @@ export const UsersRolesPage: React.FC = () => {
         {isSupabase ? (
           <>
             <span className="font-semibold text-[#1B2420]">Публичный учебный режим.</span>{' '}
-            Данные реестров хранятся в Supabase, вход по паролю отключён. Профили ниже нужны только для демонстрации интерфейса: переключение не меняет права доступа. Любой посетитель может изменять общие демонстрационные записи.
+            Данные реестров хранятся в Supabase, вход в систему отключён. Профили ниже нужны только для демонстрации интерфейса: переключение не меняет права доступа. Любой посетитель может изменять общие демонстрационные записи.
           </>
         ) : (
           <>
@@ -226,7 +226,7 @@ export const UsersRolesPage: React.FC = () => {
       <section className="bg-white border border-[#DCE1DC] rounded-md overflow-hidden">
         <div className="px-5 py-4 border-b border-[#DCE1DC] flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold text-[#1B2420]">
-            {'Демонстрационные профили'} ({snapshot.users.length})
+            Демонстрационные профили ({snapshot.users.length})
           </h2>
           <span className="text-xs text-[#64716B]">
             Текущий профиль:{' '}
@@ -236,7 +236,7 @@ export const UsersRolesPage: React.FC = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-sm border-collapse min-w-[700px]">
+          <table className={`w-full text-sm border-collapse ${isSupabase ? 'min-w-[700px]' : 'min-w-[860px]'}`}>
             <thead>
               <tr className="border-b border-[#DCE1DC] bg-[#F8F9F7] text-xs font-medium text-[#48544F]">
                 <th className="text-left px-5 py-3">Пользователь</th>
@@ -273,10 +273,9 @@ export const UsersRolesPage: React.FC = () => {
                     <td className="px-4 py-3.5 text-xs font-mono tabular-nums text-[#64716B] whitespace-nowrap">
                       {formatDateTimeRu(user.lastDemoLoginAt)}
                     </td>
-{!isSupabase && (
-                    <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1.5">
-{!isSupabase && (
+                    {!isSupabase && (
+                      <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
                             disabled={isCurrent || !user.isActive}
@@ -291,18 +290,16 @@ export const UsersRolesPage: React.FC = () => {
                             <UserCheck className="w-3.5 h-3.5" />
                             <span>{isCurrent ? 'Текущий' : 'Выбрать профиль'}</span>
                           </button>
-                        )}
-                        {permissions.canManageUsers && !isSupabase && (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => openEdit(user)}
-                              aria-label={`Редактировать пользователя «${user.fullName}»`}
-                              className="p-1.5 text-[#48544F] hover:text-[#1B5E3F] hover:bg-[#EDF1EE] rounded transition-colors"
-                            >
-                              <Pencil className="w-4 h-4" />
-                            </button>
-                            {!isSupabase && (
+                          {permissions.canManageUsers && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => openEdit(user)}
+                                aria-label={`Редактировать пользователя «${user.fullName}»`}
+                                className="p-1.5 text-[#48544F] hover:text-[#1B5E3F] hover:bg-[#EDF1EE] rounded transition-colors"
+                              >
+                                <Pencil className="w-4 h-4" />
+                              </button>
                               <button
                                 type="button"
                                 onClick={() => setDeleteTarget(user)}
@@ -311,11 +308,10 @@ export const UsersRolesPage: React.FC = () => {
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
-                            )}
-                          </>
-                        )}
-                      </div>
-                    </td>
+                            </>
+                          )}
+                        </div>
+                      </td>
                     )}
                   </tr>
                 );
