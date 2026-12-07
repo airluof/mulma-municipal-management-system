@@ -63,8 +63,10 @@ export const UsersRolesPage: React.FC = () => {
     snapshot,
     currentUser,
     permissions,
+    storageMode,
     storageModeLabel,
     switchDemoUser,
+    notify,
     createUser,
     updateUser,
     deleteUser,
@@ -72,6 +74,7 @@ export const UsersRolesPage: React.FC = () => {
     clearAllData,
   } = useAppData();
 
+  const isSupabase = storageMode === 'supabase';
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<DemoUser | null>(null);
   const [form, setForm] = useState<DemoUserInput>({
@@ -124,6 +127,10 @@ export const UsersRolesPage: React.FC = () => {
     const validation = validateDemoUserInput(form);
     if (hasValidationErrors(validation)) {
       setErrors(validation);
+      return;
+    }
+    if (isSupabase && editing?.id === currentUser.id && (!form.isActive || form.role !== currentUser.role)) {
+      notify('error', 'Нельзя отключить собственную учётную запись или изменить собственную роль.');
       return;
     }
     setSubmitting(true);
@@ -183,10 +190,12 @@ export const UsersRolesPage: React.FC = () => {
             Пользователи и роли
           </h1>
           <p className="mt-1 text-sm text-[#64716B]">
-            Демонстрационная авторизация, матрица прав доступа и управление учебным хранилищем данных
+            {isSupabase
+              ? 'Учётные записи Supabase Auth и действующие полномочия PostgreSQL RLS'
+              : 'Демонстрационная авторизация, матрица прав доступа и управление учебным хранилищем данных'}
           </p>
         </div>
-        {permissions.canManageUsers && (
+        {permissions.canManageUsers && !isSupabase && (
           <button
             type="button"
             onClick={openCreate}
@@ -200,15 +209,24 @@ export const UsersRolesPage: React.FC = () => {
 
       {/* Explicit calm notice about demo auth */}
       <section className="bg-white border border-[#DCE1DC] rounded-md px-5 py-4 text-sm text-[#37433E] leading-relaxed">
-        <span className="font-semibold text-[#1B2420]">Демонстрационный режим доступа.</span>{' '}
-        На данном этапе используется учебное переключение ролей без паролей и не является защищённой системой аутентификации. Полноценный вход и разграничение прав будут реализованы на следующем этапе через Supabase Auth и политики PostgreSQL RLS.
+        {isSupabase ? (
+          <>
+            <span className="font-semibold text-[#1B2420]">Реальная авторизация включена.</span>{' '}
+            Пользователи входят через Supabase Auth. Здесь администратор может менять роль и активность профиля; создание и удаление самих учётных записей выполняется через защищённое управление Supabase Auth.
+          </>
+        ) : (
+          <>
+            <span className="font-semibold text-[#1B2420]">Демонстрационный режим доступа.</span>{' '}
+            Учебное переключение ролей без паролей используется только для проверки интерфейса и не является защищённой системой аутентификации.
+          </>
+        )}
       </section>
 
       {/* Users table */}
       <section className="bg-white border border-[#DCE1DC] rounded-md overflow-hidden">
         <div className="px-5 py-4 border-b border-[#DCE1DC] flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold text-[#1B2420]">
-            Демонстрационные учётные записи ({snapshot.users.length})
+            {isSupabase ? 'Учётные записи Supabase Auth' : 'Демонстрационные учётные записи'} ({snapshot.users.length})
           </h2>
           <span className="text-xs text-[#64716B]">
             Текущий профиль:{' '}
@@ -225,7 +243,7 @@ export const UsersRolesPage: React.FC = () => {
                 <th className="text-left px-4 py-3">Логин</th>
                 <th className="text-left px-4 py-3">Роль</th>
                 <th className="text-left px-4 py-3">Статус</th>
-                <th className="text-left px-4 py-3 whitespace-nowrap">Последний вход</th>
+                <th className="text-left px-4 py-3 whitespace-nowrap">{isSupabase ? 'Профиль обновлён' : 'Последний вход'}</th>
                 <th className="text-right px-5 py-3 w-[210px]">Действия</th>
               </tr>
             </thead>
@@ -257,20 +275,22 @@ export const UsersRolesPage: React.FC = () => {
                     </td>
                     <td className="px-5 py-3.5 text-right whitespace-nowrap">
                       <div className="inline-flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          disabled={isCurrent || !user.isActive}
-                          onClick={() => void switchDemoUser(user.id)}
-                          aria-label={`Войти как ${user.fullName}`}
-                          className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded transition-colors ${
-                            isCurrent
-                              ? 'text-[#1B5E3F] bg-white border border-[#1B5E3F]/30 cursor-default'
-                              : 'text-[#1B2420] bg-white border border-[#C4CCC5] hover:bg-[#F0F2EF] disabled:opacity-45'
-                          }`}
-                        >
-                          <UserCheck className="w-3.5 h-3.5" />
-                          <span>{isCurrent ? 'Текущий' : 'Выбрать'}</span>
-                        </button>
+{!isSupabase && (
+                          <button
+                            type="button"
+                            disabled={isCurrent || !user.isActive}
+                            onClick={() => void switchDemoUser(user.id)}
+                            aria-label={`Войти как ${user.fullName}`}
+                            className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded transition-colors ${
+                              isCurrent
+                                ? 'text-[#1B5E3F] bg-white border border-[#1B5E3F]/30 cursor-default'
+                                : 'text-[#1B2420] bg-white border border-[#C4CCC5] hover:bg-[#F0F2EF] disabled:opacity-45'
+                            }`}
+                          >
+                            <UserCheck className="w-3.5 h-3.5" />
+                            <span>{isCurrent ? 'Текущий' : 'Выбрать'}</span>
+                          </button>
+                        )}
                         {permissions.canManageUsers && (
                           <>
                             <button
@@ -281,14 +301,16 @@ export const UsersRolesPage: React.FC = () => {
                             >
                               <Pencil className="w-4 h-4" />
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => setDeleteTarget(user)}
-                              aria-label={`Удалить пользователя «${user.fullName}»`}
-                              className="p-1.5 text-[#48544F] hover:text-[#991B1B] hover:bg-[#FEF2F2] rounded transition-colors"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
+                            {!isSupabase && (
+                              <button
+                                type="button"
+                                onClick={() => setDeleteTarget(user)}
+                                aria-label={`Удалить пользователя «${user.fullName}»`}
+                                className="p-1.5 text-[#48544F] hover:text-[#991B1B] hover:bg-[#FEF2F2] rounded transition-colors"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
                           </>
                         )}
                       </div>
@@ -357,8 +379,8 @@ export const UsersRolesPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Demo data management */}
-      <section className="bg-white border border-[#DCE1DC] rounded-md p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      {/* Demo data management is only available in localStorage mode */}
+      {!isSupabase && <section className="bg-white border border-[#DCE1DC] rounded-md p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           <h2 className="text-base font-semibold text-[#1B2420]">
             Управление демонстрационными данными
@@ -394,14 +416,16 @@ export const UsersRolesPage: React.FC = () => {
             <span>Очистить все данные</span>
           </button>
         </div>
-      </section>
+      </section>}
 
       {/* Create / Edit user modal */}
       <Modal
         open={formOpen}
         onClose={() => !submitting && setFormOpen(false)}
-        title={editing ? 'Редактирование демо-пользователя' : 'Новый демо-пользователь'}
-        subtitle="Учётная запись используется только для демонстрации ролевой модели."
+        title={isSupabase ? 'Изменение профиля пользователя' : editing ? 'Редактирование демо-пользователя' : 'Новый демо-пользователь'}
+        subtitle={isSupabase
+          ? 'Изменения роли и активности сразу применяются политиками доступа PostgreSQL.'
+          : 'Учётная запись используется только для демонстрации ролевой модели.'}
         footer={
           <>
             <button
@@ -439,7 +463,7 @@ export const UsersRolesPage: React.FC = () => {
           </FormField>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <FormField id="usr-login" label="Логин" required error={errors.login}>
+            <FormField id="usr-login" label={isSupabase ? 'E-mail для входа' : 'Логин'} required error={errors.login}>
               <input
                 id="usr-login"
                 type="text"
@@ -448,8 +472,9 @@ export const UsersRolesPage: React.FC = () => {
                   setForm((p) => ({ ...p, login: e.target.value }));
                   setErrors((p) => ({ ...p, login: '' }));
                 }}
+                readOnly={isSupabase}
                 placeholder="p.sidorov"
-                className={`${errors.login ? inputErrorClass : inputBaseClass} font-mono`}
+                className={`${errors.login ? inputErrorClass : inputBaseClass} font-mono ${isSupabase ? 'bg-[#F5F6F4]' : ''}`}
               />
             </FormField>
 
@@ -483,7 +508,7 @@ export const UsersRolesPage: React.FC = () => {
             />
           </FormField>
 
-          <FormField id="usr-email" label="E-mail (вымышленный)" required error={errors.email}>
+          <FormField id="usr-email" label={isSupabase ? 'E-mail учётной записи' : 'E-mail (вымышленный)'} required error={errors.email}>
             <input
               id="usr-email"
               type="email"
@@ -492,8 +517,9 @@ export const UsersRolesPage: React.FC = () => {
                 setForm((p) => ({ ...p, email: e.target.value }));
                 setErrors((p) => ({ ...p, email: '' }));
               }}
+              readOnly={isSupabase}
               placeholder="p.sidorov.demo@example.local"
-              className={errors.email ? inputErrorClass : inputBaseClass}
+              className={`${errors.email ? inputErrorClass : inputBaseClass} ${isSupabase ? 'bg-[#F5F6F4]' : ''}`}
             />
           </FormField>
 
@@ -509,7 +535,7 @@ export const UsersRolesPage: React.FC = () => {
         </form>
       </Modal>
 
-      <ConfirmDialog
+      {!isSupabase && <ConfirmDialog
         open={Boolean(deleteTarget)}
         title="Удалить демо-пользователя?"
         description={
@@ -521,9 +547,9 @@ export const UsersRolesPage: React.FC = () => {
         busy={deleting}
         onConfirm={() => void handleConfirmDelete()}
         onCancel={() => setDeleteTarget(null)}
-      />
+      />}
 
-      <ConfirmDialog
+      {!isSupabase && <ConfirmDialog
         open={confirmResetOpen}
         title="Заполнить демо-данными заново?"
         description="Текущие изменения в демонстрационном хранилище будут заменены исходным учебным набором (5 населённых пунктов, 16 объектов благоустройства, 6 видов работ, 15 задач и 6 сотрудников)."
@@ -544,7 +570,7 @@ export const UsersRolesPage: React.FC = () => {
         busy={dataBusy}
         onConfirm={() => void handleClearDemo()}
         onCancel={() => setConfirmClearOpen(false)}
-      />
+      />}
     </div>
   );
 };
