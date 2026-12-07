@@ -395,10 +395,16 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const updateUser = useCallback(
     (id: string, input: DemoUserInput) =>
       runMutation(
-        () => dataService.updateUser(id, input, actor),
+        async () => {
+          const updated = await dataService.updateUser(id, input, actor);
+          if (dataService.mode === 'supabase' && auth.profile?.id === id) {
+            await auth.refreshProfile();
+          }
+          return updated;
+        },
         `Профиль «${input.fullName.trim()}» обновлён.`
       ),
-    [actor, runMutation]
+    [actor, auth.profile?.id, auth.refreshProfile, runMutation]
   );
 
   const deleteUser = useCallback(
