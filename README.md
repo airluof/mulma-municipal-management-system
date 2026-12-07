@@ -60,7 +60,12 @@
 │       └── api.ts              # REST API маршруты (/api/*)
 └── src/                        # Frontend-приложение
     ├── main.tsx                # Инициализация React
-    ├── App.tsx                 # Корневой компонент и маршрутизация разделов
+    ├── App.tsx                 # Корневой компонент, проверка сессии и маршрутизация разделов
+    ├── lib/
+    │   └── supabase.ts         # Клиент Supabase с публичным publishable key
+    ├── components/
+    │   └── auth/
+    │       └── LoginPage.tsx   # Форма входа Supabase Auth
     ├── index.css               # Глобальные стили и токены палитры
     ├── types/
     │   └── entities.ts         # Интерфейсы и перечисления предметной области
@@ -70,13 +75,17 @@
     │   ├── formatters.ts       # Метки статусов/категорий и форматирование дат
     │   ├── analytics.ts        # Чистые функции статистики, фильтрации, сортировки, валидации и RBAC
     │   └── analytics.test.ts   # Модульные тесты аналитики и валидации
-    ├── services/               # Изолированный слой доступа к данным (готов под Supabase)
+    ├── services/               # Изолированный слой доступа к данным
     │   ├── repository.ts       # Интерфейс IDataRepository
-    │   ├── localStorageRepository.ts
+    │   ├── supabaseRepository.ts # CRUD через Supabase PostgreSQL
+    │   ├── localStorageRepository.ts # Демонстрационное локальное хранилище
     │   ├── localStorageRepository.test.ts
-    │   ├── apiRepository.ts    # Клиент REST API (/api/*)
-    │   └── dataService.ts      # Переключатель источника данных (local | api)
+    │   ├── apiRepository.ts    # Клиент старого демонстрационного REST API
+    │   └── dataService.ts      # Выбор источника данных (supabase | local | api)
+    ├── types/
+    │   └── database.types.ts   # Сгенерированные типы схемы Supabase
     ├── context/
+    │   ├── AuthContext.tsx     # Сессия, вход, выход и профиль Supabase Auth
     │   └── AppDataContext.tsx  # Централизованное состояние и уведомления
     ├── components/
     │   ├── layout/
