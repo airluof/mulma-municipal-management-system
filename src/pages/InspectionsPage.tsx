@@ -12,6 +12,7 @@ import {
   formatDateRu,
   OBJECT_CONDITION_LABELS,
   OBJECT_CONDITION_TEXT_CLASS,
+  getTodayIsoDate,
 } from '../utils/formatters';
 
 type InspectionRow = Tables<'object_inspections'>;
@@ -28,7 +29,7 @@ interface InspectionForm {
 const DEFAULT_FORM: InspectionForm = {
   objectId: '',
   employeeId: '',
-  inspectionDate: new Date().toISOString().slice(0, 10),
+  inspectionDate: getTodayIsoDate(),
   condition: ObjectCondition.Satisfactory,
   findings: '',
   recommendations: '',
@@ -224,7 +225,7 @@ export const InspectionsPage: React.FC = () => {
           </div>
         </div>
         <div className="bg-white border border-[#DCE1DC] rounded-md px-4 py-3">
-          <div className="text-xs text-[#64716B]">Зафиксировано за выбранный период</div>
+          <div className="text-xs text-[#64716B]">Найдено по поиску</div>
           <div className="mt-1 text-2xl font-semibold text-[#1B2420] tabular-nums">{filtered.length}</div>
         </div>
       </div>
