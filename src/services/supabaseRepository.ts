@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
+import { createSeedSnapshot } from '../data/seedData';
 import type { Database, Tables } from '../types/database.types';
 import {
   AmenityObject,
@@ -29,7 +30,6 @@ type ObjectRow = Tables<'amenity_objects'>;
 type WorkTypeRow = Tables<'work_types'>;
 type TaskRow = Tables<'work_tasks'>;
 type EmployeeRow = Tables<'employees'>;
-type ProfileRow = Tables<'profiles'>;
 type AuditRow = Tables<'audit_logs'>;
 
 const mapSettlement = (row: SettlementRow): Settlement => ({
@@ -96,17 +96,6 @@ const mapEmployee = (row: EmployeeRow): Employee => ({
   updatedAt: row.updated_at,
 });
 
-const mapUser = (row: ProfileRow): DemoUser => ({
-  id: row.id,
-  fullName: row.full_name || row.email,
-  login: row.email,
-  role: row.role as UserRole,
-  position: row.position,
-  email: row.email,
-  isActive: row.is_active,
-  lastDemoLoginAt: row.updated_at,
-});
-
 const mapAuditLog = (row: AuditRow): AuditLogEntry => ({
   id: row.id,
   timestamp: row.timestamp,
@@ -134,14 +123,13 @@ export class SupabaseRepository implements IDataRepository {
   }
 
   async getSnapshot(): Promise<DatabaseSnapshot> {
-    const [settlements, objects, workTypes, tasks, employees, auditLogs, users] = await Promise.all([
+    const [settlements, objects, workTypes, tasks, employees, auditLogs] = await Promise.all([
       this.client.from('settlements').select('*').order('name'),
       this.client.from('amenity_objects').select('*').order('created_at', { ascending: false }),
       this.client.from('work_types').select('*').order('name'),
       this.client.from('work_tasks').select('*').order('created_at', { ascending: false }),
       this.client.from('employees').select('*').order('full_name'),
       this.client.from('audit_logs').select('*').order('timestamp', { ascending: false }).limit(500),
-      this.client.from('profiles').select('*').order('full_name'),
     ]);
 
     const rows = [
@@ -151,7 +139,6 @@ export class SupabaseRepository implements IDataRepository {
       requireData(tasks.data, tasks.error),
       requireData(employees.data, employees.error),
       requireData(auditLogs.data, auditLogs.error),
-      requireData(users.data, users.error),
     ];
 
     return {
@@ -162,7 +149,7 @@ export class SupabaseRepository implements IDataRepository {
       tasks: (rows[3] as TaskRow[]).map(mapTask),
       employees: (rows[4] as EmployeeRow[]).map(mapEmployee),
       auditLogs: (rows[5] as AuditRow[]).map(mapAuditLog),
-      users: (rows[6] as ProfileRow[]).map(mapUser),
+      users: createSeedSnapshot().users,
     };
   }
 
