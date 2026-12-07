@@ -33,7 +33,7 @@ export interface StorageAdapter {
  * На этапе 2 без изменения UI-компонентов заменяется на ApiRepository (Express + Supabase PostgreSQL).
  */
 export interface IDataRepository {
-  readonly mode: 'local' | 'api';
+  readonly mode: 'local' | 'api' | 'supabase';
   readonly modeLabel: string;
 
   getSnapshot(): Promise<DatabaseSnapshot>;
