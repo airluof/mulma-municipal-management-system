@@ -33,7 +33,7 @@
 
 **Backend:**
 - Node.js (`>=22.18.0` для встроенного запуска TypeScript-файла `server.ts`)
-- Express 4 (REST API `/api/*` и раздача production-сборки `dist/`)
+- Express 4 (раздача production-сборки `dist/`; демонстрационный REST API доступен только локально в режиме разработки)
 - `dotenv` для чтения переменных окружения
 
 **Тестирование:**
