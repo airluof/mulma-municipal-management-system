@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { AuthProfile } from '../contexts/AuthContext';
 import { dataService } from '../services/dataService';
 import { ActorContext } from '../services/repository';
 import {
@@ -120,7 +121,7 @@ const FALLBACK_USER: DemoUser = {
 
 const AppDataContext = createContext<AppDataContextValue | null>(null);
 
-export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const AppDataProvider: React.FC<{ children: React.ReactNode; authProfile?: AuthProfile | null }> = ({ children, authProfile = null }) => {
   const [snapshot, setSnapshot] = useState<DatabaseSnapshot>(EMPTY_SNAPSHOT);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -163,11 +164,24 @@ export const AppDataProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, [reload]);
 
   const currentUser = useMemo<DemoUser>(() => {
+    if (authProfile) {
+      return {
+        id: authProfile.id,
+        fullName: authProfile.full_name,
+        login: authProfile.email,
+        role: authProfile.role,
+        position: authProfile.position || 'Пользователь системы',
+        email: authProfile.email,
+        isActive: authProfile.is_active,
+        lastDemoLoginAt: authProfile.created_at,
+      };
+    }
+
     const found = snapshot.users.find((u) => u.id === currentUserId && u.isActive);
     if (found) return found;
     const firstActive = snapshot.users.find((u) => u.isActive);
     return firstActive ?? snapshot.users[0] ?? FALLBACK_USER;
-  }, [snapshot.users, currentUserId]);
+  }, [snapshot.users, currentUserId, authProfile]);
 
   const permissions = useMemo(
     () => getRolePermissions(currentUser.role),
